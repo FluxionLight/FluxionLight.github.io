@@ -1,0 +1,6 @@
+/node_modules/
+/dist/
+/blog/**/.obsidian/
+/blog/**/.trash/
+/blog/**/.DS_Store
+*.log

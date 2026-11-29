@@ -9,8 +9,8 @@ const languageToggle = document.getElementById("language-toggle");
 const themeToggle = document.getElementById("theme-toggle");
 
 const pageTitles = {
-    "zh-CN": { home: "FluxionLight", about: "简介 | FluxionLight", projects: "项目 | FluxionLight" },
-    en: { home: "FluxionLight", about: "About | FluxionLight", projects: "Projects | FluxionLight" },
+    "zh-CN": { home: "FluxionLight", about: "简介 | FluxionLight", projects: "项目 | FluxionLight", blog: "博客 | FluxionLight" },
+    en: { home: "FluxionLight", about: "About | FluxionLight", projects: "Projects | FluxionLight", blog: "Blog | FluxionLight" },
 };
 
 const translatedText = [...document.querySelectorAll("[data-en]")].map((element) => ({
@@ -34,6 +34,7 @@ let language = "zh-CN";
 let themeChoice = root.dataset.theme;
 let requestedView;
 let activeTransition;
+let blogImport;
 
 function readPreference(key)
 {
@@ -75,6 +76,7 @@ function renderLanguage(nextLanguage)
     switchLabel.lang = language === "en" ? "zh-CN" : "en";
     switchLabel.textContent = language === "en" ? "中文" : "EN";
     document.title = pageTitles[language][stage.dataset.current];
+    document.dispatchEvent(new Event("site-language"));
 }
 
 function renderTheme()
@@ -92,7 +94,7 @@ function renderTheme()
 
 function viewFromHash(hash)
 {
-    const id = hash.slice(1) || "home";
+    const id = hash.slice(1).split("/", 1)[0] || "home";
     return views.find((view) => view.id === id);
 }
 
@@ -124,6 +126,20 @@ function renderView(view, focusHeading, animate)
         const heading = document.getElementById(view.getAttribute("aria-labelledby"));
         heading.focus({ preventScroll: true });
         window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    if (view.id === "blog")
+    {
+        blogImport ??= import("./blog.js").catch(() =>
+        {
+            const status = document.querySelector("#blog-article .blog-status");
+            if (status)
+            {
+                status.textContent = language === "en" ? "The blog could not be opened." : "暂时无法打开博客。";
+            }
+            blogImport = undefined;
+        });
+        document.dispatchEvent(new Event("site-blog"));
     }
 }
 
@@ -168,6 +184,11 @@ function navigateTo(view)
 {
     if (view === requestedView)
     {
+        if (view.id === "blog" && location.hash !== "#blog")
+        {
+            history.pushState(null, "", "#blog");
+            document.dispatchEvent(new Event("site-blog"));
+        }
         return;
     }
 
@@ -185,7 +206,7 @@ let wheelMode = "idle";
 function handleWheel(event)
 {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
-        Math.abs(event.deltaX) >= Math.abs(event.deltaY))
+        event.target.closest?.("[data-local-scroll]") || Math.abs(event.deltaX) >= Math.abs(event.deltaY))
     {
         return;
     }

@@ -18,7 +18,9 @@
             }
             catch {}
         </script>
+        <link rel="icon" href="favicon.svg" type="image/svg+xml">
         <link rel="stylesheet" href="styles.css">
+        <link rel="stylesheet" href="blog.css">
         <script src="site.js" defer></script>
     </head>
     <body>
@@ -33,6 +35,7 @@
                 <a href="#home" data-view-link data-en="Home">首页</a>
                 <a href="#about" data-view-link data-en="About">简介</a>
                 <a href="#projects" data-view-link data-en="Projects">项目</a>
+                <a href="#blog" data-view-link data-en="Blog">博客</a>
             </nav>
             <div class="site-tools">
                 <button class="site-control" id="theme-toggle" type="button" aria-label="夜间模式" aria-pressed="false" data-en-label="Dark mode" title="夜间模式" data-en-title="Dark mode" hidden>
@@ -150,6 +153,25 @@
                             </a>
                         </li>
                     </ul>
+                </section>
+                <section id="blog" class="view view-blog" aria-labelledby="blog-title">
+                    <header class="blog-header">
+                        <h2 id="blog-title" class="view-title" tabindex="-1" data-en="Blog">博客</h2>
+                    </header>
+                    <div class="blog-layout">
+                        <aside class="blog-catalog" aria-labelledby="blog-catalog-title">
+                            <div class="catalog-header">
+                                <h3 id="blog-catalog-title" data-en="Contents">文章目录</h3>
+                                <button id="blog-catalog-toggle" type="button" aria-expanded="true" aria-controls="blog-tree" data-en="Contents">目录</button>
+                            </div>
+                            <div id="blog-tree" class="catalog-scroll" data-local-scroll></div>
+                        </aside>
+                        <div class="blog-reader reader-scroll" data-local-scroll>
+                            <article id="blog-article" aria-live="polite">
+                                <p class="blog-status" data-en="Loading articles…">正在读取文章…</p>
+                            </article>
+                        </div>
+                    </div>
                 </section>
             </div>
         </main>

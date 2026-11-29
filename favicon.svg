@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+    <style>
+        :root { --ink: #201f1b; }
+        @media (prefers-color-scheme: dark) { :root { --ink: #f0ebde; } }
+    </style>
+    <g transform="translate(6 5) skewX(-11)">
+        <path d="M0 0h9v9H0z" fill="var(--ink)"/>
+        <path d="M12 0h9v9h-9z" fill="#c0a15f"/>
+        <path d="M1 13h7v7H1z" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    </g>
+</svg>
