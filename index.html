@@ -1,17 +1,162 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#efede5" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#181917" media="(prefers-color-scheme: dark)">
+        <meta name="description" content="FluxionLight 的个人主页。南京大学计算机科学本科生，记录学习与项目。" data-en-content="Personal website and projects of FluxionLight, a computer science student at Nanjing University.">
         <title>FluxionLight</title>
+        <script>
+            try
+            {
+                const theme = localStorage.getItem("fluxionlight-theme");
+                if (theme === "light" || theme === "dark")
+                {
+                    document.documentElement.dataset.theme = theme;
+                }
+            }
+            catch {}
+        </script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="site.js" defer></script>
     </head>
     <body>
-        <img src= "profile.jpg" alt = "my profile photo" width="120"> <h1>FluxionLight</h1>
-        <p>Welcome to my personal website, which is just a simple first version, maybe it looks simple and crude.</p>
+        <a class="skip-link" href="#main" data-en="Skip to content">跳到正文</a>
 
-        <h2>About Me</h2>
-        <p>I am a computer science student in NanJingUniversity.</p>
+        <header class="site-header site-width">
+            <a class="brand" href="#home" data-view-link>
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>FluxionLight</span>
+            </a>
+            <nav class="site-nav" aria-label="主导航" data-en-label="Main navigation">
+                <a href="#home" data-view-link data-en="Home">首页</a>
+                <a href="#about" data-view-link data-en="About">简介</a>
+                <a href="#projects" data-view-link data-en="Projects">项目</a>
+            </nav>
+            <div class="site-tools">
+                <button class="site-control" id="theme-toggle" type="button" aria-label="夜间模式" aria-pressed="false" data-en-label="Dark mode" title="夜间模式" data-en-title="Dark mode" hidden>
+                    <span class="theme-icon" aria-hidden="true"></span>
+                </button>
+                <button class="site-control" id="language-toggle" type="button" aria-label="Switch to English" data-en-label="切换到中文" title="Switch to English" data-en-title="切换到中文" hidden>
+                    <span lang="en">EN</span>
+                </button>
+                <a class="github-link site-control" href="https://github.com/FluxionLight">
+                    <span class="github-mark" aria-hidden="true"></span>GitHub
+                </a>
+            </div>
+        </header>
 
-        <h2>Projects</h2>
-        <p>I have multiple projects, wanna see them you could see <a href="https://github.com/FluxionLight" target="_blank" > my github home page </a> </p>
+        <main id="main" class="site-width" tabindex="-1">
+            <div class="stage" data-current="home">
+                <div class="stage-art" aria-hidden="true">
+                    <div class="stage-grid"></div>
+                    <canvas class="helix" width="1024" height="820"></canvas>
+                </div>
+
+                <section id="home" class="view view-home" aria-labelledby="home-title">
+                    <div class="view-content">
+                        <p class="eyebrow" data-en="Personal website">个人主页</p>
+                        <h1 id="home-title" class="wordmark" tabindex="-1" aria-label="FluxionLight"><span class="name-first">Fluxion</span><span class="wordmark-end"><span class="name-last">Light</span></span></h1>
+                        <div class="view-copy">
+                            <p class="lead" data-en="Welcome to my website. I’m a third-year undergraduate in the School of Computer Science at Nanjing University.">欢迎来到我的主页，我目前是就读于南京大学计算机学院的大三学生。</p>
+                            <div class="actions">
+                                <a class="action action-primary" href="#projects" data-view-link data-en="Browse projects">浏览项目</a>
+                                <a class="action" href="#about" data-view-link data-en="About me">简介</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <figure class="portrait">
+                        <div class="portrait-frame">
+                            <img src="profile.jpg" width="1000" height="1000" alt="FluxionLight 的头像" data-en-alt="FluxionLight’s avatar">
+                        </div>
+                    </figure>
+                </section>
+
+                <section id="about" class="view view-about" aria-labelledby="about-title">
+                    <div class="profile-identity">
+                        <figure class="portrait portrait-compact">
+                            <div class="portrait-frame">
+                                <img src="profile.jpg" width="1000" height="1000" alt="" aria-hidden="true">
+                            </div>
+                        </figure>
+                        <p class="profile-name"><span class="name-first">Fluxion</span><span class="name-last">Light</span></p>
+                    </div>
+                    <div class="view-content">
+                        <h2 id="about-title" class="view-title" tabindex="-1" data-en="About me">简介</h2>
+                        <div class="view-copy">
+                            <p class="lead" data-en="You can call me FluxionLight or Qingfeng Liuguang (清风流光).">你可以叫我 FluxionLight 或 清风流光</p>
+                            <dl class="profile-details">
+                                <div>
+                                    <dt data-en="Education">目前就读</dt>
+                                    <dd data-en="Undergraduate, School of Computer Science, Nanjing University">南京大学 · 计算机学院 · 本科</dd>
+                                </div>
+                                <div>
+                                    <dt data-en="Interests">感兴趣的方向</dt>
+                                    <dd data-en="Software design, program analysis, and application development">软件设计、程序分析、应用开发</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="projects" class="view view-projects" aria-labelledby="projects-title">
+                    <div class="view-content">
+                        <p class="eyebrow" data-en="Work and code">作品与代码</p>
+                        <h2 id="projects-title" class="view-title" tabindex="-1" data-en="Projects">项目</h2>
+                    </div>
+                    <ul class="view-copy project-list">
+                        <li>
+                            <a class="project-link" href="https://github.com/FluxionLight/Comp-Read-Handwrite">
+                                <span class="project-name">CRH</span>
+                                <span class="project-description" data-en="A local-first PDF workspace with Markdown notes and an optional AI assistant.">本地优先的 PDF 阅读和 Markdown 笔记工具，可选用 AI 助手。</span>
+                                <span class="project-destination">GitHub</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="project-link" href="https://github.com/FluxionLight/Lightning">
+                                <span class="project-name">Lightning</span>
+                                <span class="project-description" data-en="A lightweight PDF reader with a freeform workspace for arranging documents.">轻量级 PDF 阅读器，可在无界桌面上自由摆放多份文档。</span>
+                                <span class="project-destination">GitHub</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="project-link" href="https://github.com/FluxionLight/TimelapseStudio">
+                                <span class="project-name">TimelapseStudio</span>
+                                <span class="project-description" data-en="A Windows time-lapse recorder for screens, windows, and cameras.">Windows 延时摄影工具，支持录制屏幕、窗口和摄像头。</span>
+                                <span class="project-destination">GitHub</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="project-link" href="https://github.com/FluxionLight/Rywd-Record-you-wannna-do">
+                                <span class="project-name">Rywd</span>
+                                <span class="project-description" data-en="Track long-term goals, log daily progress, and review your history.">设定长期目标，记录每日进度，随时回顾。</span>
+                                <span class="project-destination">GitHub</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="project-link" href="https://github.com/FluxionLight?tab=repositories">
+                                <span class="project-name" data-en="Public repositories">公开仓库</span>
+                                <span class="project-description" data-en="Browse my other code and projects on GitHub.">在 GitHub 浏览我发布的其他代码和项目。</span>
+                                <span class="project-destination">GitHub</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="project-link" href="https://github.com/FluxionLight/FluxionLight.github.io">
+                                <span class="project-name" data-en="Personal website">个人网站</span>
+                                <span class="project-description" data-en="Built with HTML, CSS, and JavaScript and hosted on GitHub Pages.">用 HTML、CSS 和 JavaScript 写成，由 GitHub Pages 托管。</span>
+                                <span class="project-destination" data-en="Source code">源代码</span>
+                            </a>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </main>
+
+        <footer class="site-footer site-width">
+            <span class="footer-signature"><span aria-hidden="true"></span>fluxionlight.cn</span>
+            <span class="design-credit"><span data-en="Layout inspiration">版式参考</span> <a href="https://www.bilibili.com/video/BV19Z4y187gi" data-en="rhodeskesi">罗德岛的克斯</a></span>
+        </footer>
     </body>
 </html>
