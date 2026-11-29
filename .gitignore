@@ -1,6 +1,9 @@
 /node_modules/
 /dist/
 /blog/**/.obsidian/
+/blog/**/Chats/
+/blog/**/Agents/
 /blog/**/.trash/
 /blog/**/.DS_Store
+/blog/**/Background
 *.log
