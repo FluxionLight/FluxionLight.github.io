@@ -9,7 +9,7 @@ const rowByPath = new Map();
 const copy = {
     "zh-CN": {
         loading: "正在读取文章…",
-        empty: "还没有发布的文章。",
+        empty: "无博文",
         missing: "找不到这篇文章。可以从目录选择其他文章。",
         error: "文章暂时无法加载。",
         retry: "重试",
@@ -21,7 +21,7 @@ const copy = {
     },
     en: {
         loading: "Loading article…",
-        empty: "No articles have been published yet.",
+        empty: "No posts",
         missing: "This article could not be found. Choose another from the contents.",
         error: "The article could not be loaded.",
         retry: "Retry",
@@ -117,6 +117,10 @@ async function loadIndex()
     }
     manifestRequest ??= fetch("blog-index.json", { cache: "no-cache" }).then(async (response) =>
     {
+        if (response.status === 404)
+        {
+            return [];
+        }
         if (!response.ok)
         {
             throw new Error("Could not fetch blog index");

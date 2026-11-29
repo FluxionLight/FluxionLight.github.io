@@ -107,7 +107,19 @@ function splitNote(source, path)
 
 async function scan(directory = "")
 {
-    const children = await readdir(join(vault, directory), { withFileTypes: true });
+    let children;
+    try
+    {
+        children = await readdir(join(vault, directory), { withFileTypes: true });
+    }
+    catch (error)
+    {
+        if (!directory && error.code === "ENOENT")
+        {
+            return;
+        }
+        throw error;
+    }
     for (const entry of children.sort((a, b) => collator.compare(a.name, b.name)))
     {
         if (entry.name.startsWith("."))
