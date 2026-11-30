@@ -183,14 +183,20 @@ function renderPath(folder)
     breadcrumbs.scrollLeft = 0;
 }
 
+function noteFilename(path)
+{
+    return path.split("/").at(-1).replace(/\.m(?:d|arkdown)$/i, "");
+}
+
 function createTile(entry, current = false)
 {
+    const label = entry.kind === "article" ? noteFilename(entry.path) : entry.title;
     const item = element("li", "archive-item");
     const link = element("a", "archive-tile");
     link.href = entry.kind === "folder" ? folderURL(entry.path) : articleURL(entry.path);
-    link.title = entry.title;
+    link.title = label;
     link.dataset.kind = entry.kind;
-    link.setAttribute("aria-label", translate(entry.kind) + " · " + entry.title);
+    link.setAttribute("aria-label", translate(entry.kind) + " · " + label);
     if (current)
     {
         link.setAttribute("aria-current", "page");
@@ -208,7 +214,9 @@ function createTile(entry, current = false)
         cover.append(coverCopy);
     }
     const spine = element("span", "cube-face cube-spine");
-    spine.append(element("span", "cube-spine-title", entry.title));
+    const spineTitle = element("span", "cube-spine-title", label);
+    spineTitle.style.setProperty("--spine-characters", Array.from(label).length + 1);
+    spine.append(spineTitle);
     solid.append(
         element("span", "cube-face cube-back"),
         element("span", "cube-face cube-left"),
@@ -539,7 +547,7 @@ function diagramLink(label, from)
     const [name, fragment] = label.replace(/^\[\[|\]\]$/g, "").split("#");
     const normalized = name?.trim().toLowerCase();
     const target = index.get(name) ?? entries.find((entry) =>
-        [entry.title, ...entry.aliases, entry.path.split("/").at(-1).replace(/\.m(?:d|arkdown)$/i, "")]
+        [entry.title, ...entry.aliases, noteFilename(entry.path)]
             .some((candidate) => candidate.toLowerCase() === normalized));
     if (target)
     {

@@ -408,21 +408,22 @@
 
 .cube-spine-title
 {
+    --spine-title-length: calc(var(--file-depth) - .64rem);
     position: absolute;
     top: 50%;
-    left: calc(100% - .65rem * var(--depth-scale));
-    max-inline-size: calc(var(--file-depth) - 1.3rem);
+    left: calc(100% - .32rem * var(--depth-scale));
+    inline-size: var(--spine-title-length);
+    max-block-size: calc(var(--file-width) - .2rem);
     writing-mode: vertical-rl;
     text-orientation: upright;
     transform: translateX(-50%) rotate(90deg) scaleY(var(--depth-scale));
     transform-origin: center top;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: clamp(.72rem, 1.15vw, .86rem);
+    overflow-wrap: anywhere;
+    --spine-min-size: clamp(.57rem, 2.45vw, .6rem);
+    font-size: clamp(var(--spine-min-size), calc(var(--spine-title-length) / var(--spine-characters)), .86rem);
     font-weight: 750;
-    letter-spacing: .04em;
-    line-height: 1.1;
+    letter-spacing: .005em;
+    line-height: clamp(1.03em, calc((var(--file-width) - .2rem) / 3), 1.16em);
 }
 
 .archive-flight
