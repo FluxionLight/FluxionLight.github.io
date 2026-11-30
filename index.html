@@ -109,17 +109,25 @@
                         <h2 id="blog-title" class="view-title" tabindex="-1" data-en="Blog">博客</h2>
                     </header>
                     <div class="blog-layout">
-                        <aside class="blog-catalog" aria-labelledby="blog-catalog-title">
-                            <div class="catalog-header">
-                                <h3 id="blog-catalog-title" data-en="Contents">文章目录</h3>
-                                <button id="blog-catalog-toggle" type="button" aria-expanded="true" aria-controls="blog-tree" data-en="Contents">目录</button>
+                        <div class="blog-archive">
+                            <nav id="blog-path" class="blog-path" aria-label="博客路径" data-en-label="Blog path" hidden></nav>
+                            <div class="archive-scene">
+                                <div class="archive-scroll" tabindex="0" role="region" aria-label="博客目录" data-en-label="Blog directory" hidden>
+                                    <ul id="blog-shelf" class="archive-shelf"></ul>
+                                </div>
+                                <div class="archive-flight" aria-hidden="true" inert></div>
+                                <div id="blog-feedback" class="blog-feedback" role="status">
+                                    <p class="blog-status" data-en="Loading articles…">正在读取文章…</p>
+                                </div>
                             </div>
-                            <div id="blog-tree" class="catalog-scroll" data-local-scroll></div>
-                        </aside>
-                        <div class="blog-reader reader-scroll" data-local-scroll tabindex="0" role="region" aria-label="博文阅读区" data-en-label="Article reader">
-                            <article id="blog-article" aria-live="polite">
-                                <p class="blog-status" data-en="Loading articles…">正在读取文章…</p>
-                            </article>
+                        </div>
+                        <div class="blog-reader" hidden>
+                            <div class="reader-toolbar">
+                                <a id="blog-back" href="#blog" data-en="Back to contents">返回目录</a>
+                            </div>
+                            <div class="reader-scroll" data-local-scroll tabindex="0" role="region" aria-label="博文阅读区" data-en-label="Article reader">
+                                <article id="blog-article" aria-live="polite"></article>
+                            </div>
                         </div>
                     </div>
                 </section>

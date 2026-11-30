@@ -100,6 +100,7 @@ function viewFromHash(hash)
 
 function renderView(view, focusHeading, animate)
 {
+    const leavingBlog = stage.dataset.current === "blog" && view.id !== "blog";
     stage.dataset.current = view.id;
     document.title = pageTitles[language][view.id];
 
@@ -128,19 +129,30 @@ function renderView(view, focusHeading, animate)
         window.scrollTo({ top: 0, behavior: "instant" });
     }
 
-    if (view.id === "blog")
+    if (leavingBlog)
     {
-        blogImport ??= import("./blog.js").catch(() =>
-        {
-            const status = document.querySelector("#blog-article .blog-status");
-            if (status)
-            {
-                status.textContent = language === "en" ? "The blog could not be opened." : "暂时无法打开博客。";
-            }
-            blogImport = undefined;
-        });
-        document.dispatchEvent(new Event("site-blog"));
+        document.dispatchEvent(new Event("site-blog-leave"));
     }
+}
+
+function enterBlog(titleFinished)
+{
+    blogImport ??= import("./blog.js").catch(() =>
+    {
+        const status = document.querySelector("#blog-feedback .blog-status");
+        if (status)
+        {
+            status.textContent = language === "en" ? "The blog could not be opened." : "暂时无法打开博客。";
+        }
+        blogImport = undefined;
+    });
+    Promise.all([blogImport, titleFinished]).then(([blog]) =>
+    {
+        if (requestedView?.id === "blog")
+        {
+            blog?.openRoute({ entrance: true });
+        }
+    });
 }
 
 function showView(view, { animate = true, focusHeading = true } = {})
@@ -158,6 +170,12 @@ function showView(view, { animate = true, focusHeading = true } = {})
     if (!useMotion || !document.startViewTransition)
     {
         renderView(view, focusHeading, useMotion);
+        if (view.id === "blog")
+        {
+            const heading = view.querySelector(".blog-header");
+            const motion = heading.getAnimations?.().find((animation) => animation.animationName === "reveal");
+            enterBlog(motion?.finished.catch(() => {}));
+        }
         return;
     }
 
@@ -175,6 +193,10 @@ function showView(view, { animate = true, focusHeading = true } = {})
         if (activeTransition === transition)
         {
             activeTransition = undefined;
+            if (view.id === "blog")
+            {
+                enterBlog();
+            }
         }
     };
     transition.finished.then(clearTransition, clearTransition);
@@ -227,7 +249,8 @@ function handleWheel(event)
     const direction = Math.sign(event.deltaY);
     const page = document.scrollingElement;
     const room = direction > 0 ? page.scrollHeight - page.clientHeight - page.scrollTop : page.scrollTop;
-    if (room > 2)
+    const browsingArchive = requestedView?.id === "blog" && !requestedView.querySelector(".blog-archive").hidden;
+    if (room > 2 && !browsingArchive)
     {
         wheelMode = "scrolling";
     }
