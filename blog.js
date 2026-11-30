@@ -515,7 +515,7 @@ function showArticle(entry, data, focus)
             link.href = articleURL(neighbor.path);
             const caption = element("span", "article-neighbor-label", translate(label));
             caption.dataset.blogCopy = label;
-            link.append(caption, element("strong", "", neighbor.title));
+            link.append(caption, element("strong", "", noteFilename(neighbor.path)));
             pageLinks.append(link);
         }
     }
