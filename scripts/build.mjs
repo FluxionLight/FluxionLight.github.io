@@ -340,7 +340,7 @@ function formatCallouts(content)
             continue;
         }
         const [line, ...rest] = first.innerHTML.split("\n");
-        const match = /^\[!([\w-]+)\]([+-]?)[ \t]*(.*)$/i.exec(line);
+        const match = /^\[!([\w-]+)\]([+-]?)[ \t]*(.*)$/i.exec(line.replace(/<br>$/, ""));
         if (!match)
         {
             continue;

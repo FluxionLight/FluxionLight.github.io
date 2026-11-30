@@ -26,6 +26,7 @@ export function renderMath(tex, display)
 const markdown = new MarkdownIt({
     html: true,
     linkify: true,
+    breaks: true,
     highlight(code, language)
     {
         return language && hljs.getLanguage(language)
