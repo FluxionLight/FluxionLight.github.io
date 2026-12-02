@@ -478,6 +478,25 @@
     margin-inline-end: auto;
 }
 
+.reader-toolbar .reader-expand
+{
+    min-width: 2.2rem;
+    min-height: 2rem;
+    padding: 0;
+}
+
+.reader-expand svg
+{
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.blog-reader[data-expanded] .reader-expand
+{
+    border-color: var(--dark-gold);
+    background: var(--surface-hover);
+}
+
 .reader-control
 {
     min-height: 1.9rem;

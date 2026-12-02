@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { dirname, join, posix } from "node:path";
+import { basename, dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { JSDOM } from "jsdom";
@@ -724,6 +724,32 @@ async function copyAsset(path)
     await cp(source, target);
 }
 
+const shellFiles = ["styles.css", "blog.css", "site.js"];
+
+async function buildSiteShell()
+{
+    const { metafile } = await build({
+        absWorkingDir: root,
+        entryPoints: shellFiles,
+        outdir: output,
+        entryNames: "[name]-[hash]",
+        bundle: true,
+        format: "iife",
+        external: ["./blog-vendor/blog-diagrams.js"],
+        metafile: true,
+        target: ["es2022"],
+    });
+    let html = await readFile(join(root, "index.html"), "utf8");
+    for (const [path, { entryPoint }] of Object.entries(metafile.outputs))
+    {
+        if (entryPoint)
+        {
+            html = html.replace(`"${entryPoint}"`, `"${basename(path)}"`);
+        }
+    }
+    await writeFile(join(output, "index.html"), html);
+}
+
 await scan();
 for (const note of notes.values())
 {
@@ -732,7 +758,9 @@ for (const note of notes.values())
 await rm(output, { recursive: true, force: true });
 await mkdir(join(output, "blog-data"), { recursive: true });
 await Promise.all([
-    ...["index.html", "styles.css", "site.js", "blog.css", "blog.js", "favicon.svg", "profile.jpg", "CNAME"]
+    buildSiteShell(),
+    // Stable URLs keep working for pages cached before these assets were fingerprinted.
+    ...[...shellFiles, "blog.js", "favicon.svg", "profile.jpg", "CNAME"]
         .map((file) => cp(join(root, file), join(output, file))),
     ...[...assets].map(copyAsset),
     build({

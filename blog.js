@@ -492,9 +492,20 @@ function showStatus(key, { retry = false, folder = rootFolder } = {})
 
 function setReaderExpanded(expanded)
 {
+    if (expanded)
+    {
+        openAnimation?.cancel();
+    }
     reader.toggleAttribute("data-expanded", expanded);
     document.documentElement.toggleAttribute("data-blog-expanded", expanded);
-    setButtonText(expandButton, expanded ? "restoreReader" : "expandReader");
+    updateExpandLabel();
+}
+
+function updateExpandLabel()
+{
+    const label = translate(reader.hasAttribute("data-expanded") ? "restoreReader" : "expandReader");
+    expandButton.setAttribute("aria-label", label);
+    expandButton.title = label;
 }
 
 function setButtonText(button, key)
@@ -905,7 +916,7 @@ shelf.addEventListener("click", (event) =>
     }
 });
 
-setButtonText(expandButton, "expandReader");
+updateExpandLabel();
 expandButton.addEventListener("click", () => setReaderExpanded(!reader.hasAttribute("data-expanded")));
 outlineToggle.addEventListener("click", () => setOutlineOpen(outline.hidden));
 outline.addEventListener("click", (event) =>
@@ -978,6 +989,7 @@ new ResizeObserver(() =>
 
 document.addEventListener("site-language", () =>
 {
+    updateExpandLabel();
     for (const node of blogView.querySelectorAll("[data-blog-copy]"))
     {
         node.textContent = translate(node.dataset.blogCopy);
