@@ -123,6 +123,17 @@ markdown.block.ruler.after("fence", "obsidian_comment_block", (state, start, end
     return true;
 }, { alt: ["paragraph", "reference", "blockquote", "list"] });
 
+// The table rule checks blockquote terminators before accepting each body row.
+markdown.block.ruler.before("table", "plain_text_after_table", (state, line, _end, silent) =>
+{
+    if (!silent || state.parentType !== "table")
+    {
+        return false;
+    }
+    const text = state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]);
+    return !/(?<!\\)\|/.test(text);
+}, { alt: ["blockquote"] });
+
 const defaultFence = markdown.renderer.rules.fence;
 markdown.renderer.rules.fence = (tokens, index, ...args) =>
 {

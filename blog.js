@@ -9,8 +9,13 @@ const feedback = document.getElementById("blog-feedback");
 const reader = blogView.querySelector(".blog-reader");
 const panel = reader.querySelector(".reader-scroll");
 const backLink = document.getElementById("blog-back");
+const outline = document.getElementById("blog-outline");
+const outlineToggle = document.getElementById("blog-outline-toggle");
+const expandButton = document.getElementById("blog-expand");
 const article = document.getElementById("blog-article");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const wideOutline = matchMedia("(min-width: 48rem)");
+const headingSelector = "h1,h2,h3,h4,h5,h6";
 const index = new Map();
 const rootFolder = { path: "", kind: "folder", folders: [], files: [] };
 const folders = new Map([["", rootFolder]]);
@@ -28,6 +33,14 @@ const copy = {
         error: "文章暂时无法加载。",
         retry: "重试",
         articleNavigation: "文章导航",
+        expandReader: "扩大阅读",
+        restoreReader: "退出扩大阅读",
+        collapseSection: "折叠章节",
+        expandSection: "展开章节",
+        copyCode: "复制代码",
+        copiedCode: "已复制",
+        copyFailed: "复制失败",
+        untitledSection: "无标题",
         previous: "上一篇",
         next: "下一篇",
         noMatches: "没有匹配的文章",
@@ -45,6 +58,14 @@ const copy = {
         error: "The article could not be loaded.",
         retry: "Retry",
         articleNavigation: "Article navigation",
+        expandReader: "Expand reader",
+        restoreReader: "Exit expanded reader",
+        collapseSection: "Collapse section",
+        expandSection: "Expand section",
+        copyCode: "Copy code",
+        copiedCode: "Copied",
+        copyFailed: "Copy failed",
+        untitledSection: "Untitled section",
         previous: "Previous",
         next: "Next",
         noMatches: "No matching articles",
@@ -84,9 +105,9 @@ function element(name, className, text)
     return node;
 }
 
-function articleURL(path)
+function articleURL(path, anchor = "")
 {
-    return "#blog/" + encodeURIComponent(path);
+    return "#blog/" + encodeURIComponent(path) + (anchor ? "?anchor=" + encodeURIComponent(anchor) : "");
 }
 
 function folderURL(path)
@@ -422,6 +443,7 @@ function showFolder(folder, { selection, focus, restore } = {})
     renderPath(folder);
     archive.hidden = false;
     reader.hidden = true;
+    setReaderExpanded(false);
     scrollport.hidden = false;
     feedback.hidden = true;
     shelf.replaceChildren(...items);
@@ -443,6 +465,7 @@ function showFolder(folder, { selection, focus, restore } = {})
 function showStatus(key, { retry = false, folder = rootFolder } = {})
 {
     reader.hidden = true;
+    setReaderExpanded(false);
     archive.hidden = false;
     scrollport.hidden = true;
     renderPath(folder);
@@ -467,6 +490,154 @@ function showStatus(key, { retry = false, folder = rootFolder } = {})
     }
 }
 
+function setReaderExpanded(expanded)
+{
+    reader.toggleAttribute("data-expanded", expanded);
+    document.documentElement.toggleAttribute("data-blog-expanded", expanded);
+    setButtonText(expandButton, expanded ? "restoreReader" : "expandReader");
+}
+
+function setButtonText(button, key)
+{
+    button.dataset.blogCopy = key;
+    button.textContent = translate(key);
+}
+
+function setSectionOpen(section, open)
+{
+    const button = section.querySelector(":scope > .article-section-heading > .section-toggle");
+    if (button)
+    {
+        section.lastElementChild.hidden = !open;
+        button.setAttribute("aria-expanded", String(open));
+        button.dataset.blogLabel = open ? "collapseSection" : "expandSection";
+        button.setAttribute("aria-label", translate(button.dataset.blogLabel));
+    }
+}
+
+function groupArticleSections(content)
+{
+    const containers = new Set([...content.querySelectorAll(headingSelector)].map((heading) => heading.parentElement));
+    const sections = [];
+    for (const container of containers)
+    {
+        const stack = [];
+        for (const node of [...container.childNodes])
+        {
+            if (!node.matches?.(headingSelector))
+            {
+                stack.at(-1)?.body.append(node);
+                continue;
+            }
+
+            const level = Number(node.tagName[1]);
+            while (stack.at(-1)?.level >= level)
+            {
+                stack.pop();
+            }
+            const section = element("section", "article-section");
+            const body = element("div", "article-section-body");
+            if (stack.length)
+            {
+                stack.at(-1).body.append(section);
+            }
+            else
+            {
+                node.before(section);
+            }
+            node.classList.add("article-section-heading");
+            section.append(node, body);
+            sections.push({ section, heading: node, body });
+            stack.push({ level, body });
+        }
+    }
+
+    for (const [index, { section, heading, body }] of sections.entries())
+    {
+        if (!body.children.length && !body.textContent.trim())
+        {
+            continue;
+        }
+        body.id = `reader-section-${index + 1}`;
+        const button = element("button", "section-toggle");
+        button.type = "button";
+        button.setAttribute("aria-controls", body.id);
+        button.addEventListener("click", () => setSectionOpen(section, body.hidden));
+        heading.prepend(button);
+        setSectionOpen(section, true);
+    }
+}
+
+function setOutlineOpen(open)
+{
+    outline.hidden = !open;
+    outlineToggle.setAttribute("aria-expanded", String(open));
+}
+
+function renderOutline(path, headings)
+{
+    const root = element("ul");
+    const stack = [];
+    for (const { id, label, level } of headings)
+    {
+        while (stack.at(-1)?.level >= level)
+        {
+            stack.pop();
+        }
+        const parent = stack.at(-1)?.item;
+        let list = parent ? parent.querySelector(":scope > ul") : root;
+        if (!list)
+        {
+            list = element("ul");
+            parent.append(list);
+        }
+        const item = element("li");
+        const link = element("a", "", label || translate("untitledSection"));
+        if (!label)
+        {
+            link.dataset.blogCopy = "untitledSection";
+        }
+        link.href = articleURL(path, id);
+        item.append(link);
+        list.append(item);
+        stack.push({ level, item });
+    }
+    outline.replaceChildren(root);
+    outlineToggle.hidden = !headings.length;
+    setOutlineOpen(headings.length > 0 && wideOutline.matches);
+}
+
+function addCodeCopy(content)
+{
+    for (const code of content.querySelectorAll("pre > code"))
+    {
+        const pre = code.parentElement;
+        const block = element("div", "code-block");
+        const toolbar = element("div", "code-toolbar");
+        const button = element("button", "reader-control code-copy");
+        button.type = "button";
+        setButtonText(button, "copyCode");
+        toolbar.append(button);
+        pre.replaceWith(block);
+        block.append(toolbar, pre);
+
+        let reset;
+        button.addEventListener("click", async () =>
+        {
+            clearTimeout(reset);
+            try
+            {
+                await navigator.clipboard.writeText(code.textContent);
+                setButtonText(button, "copiedCode");
+            }
+            catch
+            {
+                setButtonText(button, "copyFailed");
+            }
+            reset = setTimeout(() => setButtonText(button, "copyCode"), 2000);
+        });
+    }
+}
 
 function showArticle(entry, data, focus)
 {
@@ -485,7 +656,7 @@ function showArticle(entry, data, focus)
     {
         header.append(element("p", "article-path", directories.join(" / ")));
     }
-    const heading = element("h3", "article-title", entry.title);
+    const heading = element("h3", "article-title", noteFilename(entry.path));
     heading.tabIndex = -1;
     header.append(heading);
     if (data.date)
@@ -496,12 +667,9 @@ function showArticle(entry, data, focus)
     }
     const content = element("div", "markdown-body");
     content.innerHTML = data.html;
-    const first = content.querySelector(":scope > .note-tags + h1, :scope > h1");
-    if (first?.textContent.trim() === entry.title)
-    {
-        heading.id = first.id;
-        first.remove();
-    }
+    groupArticleSections(content);
+    addCodeCopy(content);
+    renderOutline(entry.path, data.headings ?? []);
 
     const pageLinks = element("nav", "article-pagination");
     pageLinks.setAttribute("aria-label", translate("articleNavigation"));
@@ -530,7 +698,7 @@ function showArticle(entry, data, focus)
     }
 
     openAnimation?.cancel();
-    if (!reducedMotion.matches)
+    if (!reader.hasAttribute("data-expanded") && !reducedMotion.matches)
     {
         openAnimation = reader.animate([
             { opacity: 0, transform: "translateY(.85rem) scale(.95)", clipPath: "inset(0 20%)" },
@@ -582,16 +750,32 @@ function renderVisuals(content)
     });
 }
 
-function scrollToAnchor(anchor, data)
+function scrollToAnchor(anchor, data, focus)
 {
     if (!anchor)
     {
         return;
     }
-    const id = data?.headings.find((heading) => heading.label === anchor)?.id ?? anchor;
+    const id = data?.headings?.find((heading) => heading.label === anchor)?.id ?? anchor;
     const destination = [...article.querySelectorAll("[id]")].find((element) => element.id === id);
     if (destination)
     {
+        for (let node = destination; node !== article; node = node.parentElement)
+        {
+            if (node.classList.contains("article-section"))
+            {
+                setSectionOpen(node, true);
+            }
+            if (node.tagName === "DETAILS")
+            {
+                node.open = true;
+            }
+        }
+        if (focus)
+        {
+            destination.tabIndex = -1;
+            destination.focus({ preventScroll: true });
+        }
         requestAnimationFrame(() => destination.scrollIntoView({ block: "start" }));
     }
 }
@@ -607,7 +791,7 @@ function parseRoute(hash)
     return { folder, path, anchor: new URLSearchParams(query).get("anchor") };
 }
 
-export async function openRoute({ entrance = false, selection, retry = false } = {})
+export async function openRoute({ entrance = false, selection, retry = false, focusAnchor = false } = {})
 {
     if (entrance)
     {
@@ -615,7 +799,7 @@ export async function openRoute({ entrance = false, selection, retry = false } =
     }
     const hash = location.hash;
     if (!blogActive || blogView.hidden || (hash !== "#blog" && !hash.startsWith("#blog/")) ||
-        (hash === currentHash && !entrance && !retry))
+        (hash === currentHash && !entrance && !retry && !focusAnchor))
     {
         return;
     }
@@ -667,7 +851,7 @@ export async function openRoute({ entrance = false, selection, retry = false } =
         }
         if (renderedPath === entry.path && !reader.hidden)
         {
-            scrollToAnchor(route.anchor, renderedData);
+            scrollToAnchor(route.anchor, renderedData, focusAnchor);
             return;
         }
         const [data] = await Promise.all([
@@ -686,7 +870,7 @@ export async function openRoute({ entrance = false, selection, retry = false } =
             clearMotion();
             renderedData = data;
             showArticle(entry, data, focus);
-            scrollToAnchor(route.anchor, data);
+            scrollToAnchor(route.anchor, data, focusAnchor);
         }
     }
     catch (error)
@@ -718,6 +902,46 @@ shelf.addEventListener("click", (event) =>
     {
         history.pushState(null, "", selection.hash);
         openRoute({ selection });
+    }
+});
+
+setButtonText(expandButton, "expandReader");
+expandButton.addEventListener("click", () => setReaderExpanded(!reader.hasAttribute("data-expanded")));
+outlineToggle.addEventListener("click", () => setOutlineOpen(outline.hidden));
+outline.addEventListener("click", (event) =>
+{
+    const link = event.target.closest("a");
+    if (!link || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+    {
+        return;
+    }
+    event.preventDefault();
+    if (link.hash !== location.hash)
+    {
+        history.pushState(null, "", link.hash);
+    }
+    if (!wideOutline.matches)
+    {
+        setOutlineOpen(false);
+    }
+    openRoute({ focusAnchor: true });
+});
+wideOutline.addEventListener("change", () => setOutlineOpen(!outlineToggle.hidden && wideOutline.matches));
+document.addEventListener("keydown", (event) =>
+{
+    if (event.key !== "Escape" || event.defaultPrevented || reader.hidden)
+    {
+        return;
+    }
+    if (!wideOutline.matches && !outline.hidden)
+    {
+        setOutlineOpen(false);
+        outlineToggle.focus();
+    }
+    else if (reader.hasAttribute("data-expanded"))
+    {
+        setReaderExpanded(false);
+        expandButton.focus();
     }
 });
 
@@ -757,6 +981,10 @@ document.addEventListener("site-language", () =>
     for (const node of blogView.querySelectorAll("[data-blog-copy]"))
     {
         node.textContent = translate(node.dataset.blogCopy);
+    }
+    for (const node of article.querySelectorAll("[data-blog-label]"))
+    {
+        node.setAttribute("aria-label", translate(node.dataset.blogLabel));
     }
     for (const link of shelf.querySelectorAll(".archive-tile"))
     {

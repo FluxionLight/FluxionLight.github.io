@@ -124,9 +124,14 @@
                         <div class="blog-reader" hidden>
                             <div class="reader-toolbar">
                                 <a id="blog-back" href="#blog" data-en="Back to contents">返回目录</a>
+                                <button id="blog-outline-toggle" class="reader-control" type="button" aria-controls="blog-outline" aria-expanded="false" data-en="Outline" hidden>文章目录</button>
+                                <button id="blog-expand" class="reader-control" type="button" data-blog-copy="expandReader">扩大阅读</button>
                             </div>
-                            <div class="reader-scroll" data-local-scroll tabindex="0" role="region" aria-label="博文阅读区" data-en-label="Article reader">
-                                <article id="blog-article" aria-live="polite"></article>
+                            <div class="reader-workspace">
+                                <nav id="blog-outline" class="reader-outline" data-local-scroll aria-label="文章目录" data-en-label="Article outline" hidden></nav>
+                                <div class="reader-scroll" data-local-scroll tabindex="0" role="region" aria-label="博文阅读区" data-en-label="Article reader">
+                                    <article id="blog-article" aria-live="polite"></article>
+                                </div>
                             </div>
                         </div>
                     </div>
