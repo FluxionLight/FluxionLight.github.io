@@ -85,6 +85,7 @@ let sceneAnimations = [];
 let shelfArrival;
 let shelfFrame;
 let openAnimation;
+let resizeAnimation;
 
 function translate(key)
 {
@@ -490,15 +491,58 @@ function showStatus(key, { retry = false, folder = rootFolder } = {})
     }
 }
 
-function setReaderExpanded(expanded)
+function readerScrollAnchor()
 {
-    if (expanded)
+    if (!panel.scrollTop)
     {
-        openAnimation?.cancel();
+        return;
     }
+    const top = panel.getBoundingClientRect().top;
+    for (const block of article.querySelectorAll(`${headingSelector},p,li,tr,pre,img,video,iframe,summary,.article-pagination`))
+    {
+        const rect = block.getBoundingClientRect();
+        if (rect.height && rect.bottom > top)
+        {
+            const offset = rect.top - top;
+            const fraction = Math.max(0, -offset / rect.height);
+            return () =>
+            {
+                const next = block.getBoundingClientRect();
+                panel.scrollTop += next.top - panel.getBoundingClientRect().top +
+                    fraction * next.height - Math.max(0, offset);
+            };
+        }
+    }
+}
+
+function setReaderExpanded(expanded, interactive = false)
+{
+    const useMotion = interactive && !reducedMotion.matches && typeof reader.animate === "function";
+    const from = useMotion ? reader.getBoundingClientRect() : null;
+    resizeAnimation?.cancel();
+    openAnimation?.cancel();
+    const restoreScroll = interactive ? readerScrollAnchor() : null;
     reader.toggleAttribute("data-expanded", expanded);
     document.documentElement.toggleAttribute("data-blog-expanded", expanded);
     updateExpandLabel();
+    restoreScroll?.();
+
+    const to = from && reader.getBoundingClientRect();
+    if (!from?.width || !from.height || !to.width || !to.height)
+    {
+        return;
+    }
+    // The layout is already at its destination. Start the animation at the previous bounds.
+    const frame = { transformOrigin: "top left", zIndex: 10 };
+    const translation = `translate(${from.left - to.left}px, ${from.top - to.top}px)`;
+    const scale = `scale(${from.width / to.width}, ${from.height / to.height})`;
+    resizeAnimation = reader.animate([
+        { ...frame, transform: `${translation} ${scale}` },
+        { ...frame, transform: "none" },
+    ], {
+        duration: 380,
+        easing: getComputedStyle(reader).getPropertyValue("--motion-ease").trim() || "ease-out",
+    });
 }
 
 function updateExpandLabel()
@@ -708,6 +752,7 @@ function showArticle(entry, data, focus)
         heading.focus({ preventScroll: true });
     }
 
+    resizeAnimation?.cancel();
     openAnimation?.cancel();
     if (!reader.hasAttribute("data-expanded") && !reducedMotion.matches)
     {
@@ -917,7 +962,7 @@ shelf.addEventListener("click", (event) =>
 });
 
 updateExpandLabel();
-expandButton.addEventListener("click", () => setReaderExpanded(!reader.hasAttribute("data-expanded")));
+expandButton.addEventListener("click", () => setReaderExpanded(!reader.hasAttribute("data-expanded"), true));
 outlineToggle.addEventListener("click", () => setOutlineOpen(outline.hidden));
 outline.addEventListener("click", (event) =>
 {
@@ -951,8 +996,8 @@ document.addEventListener("keydown", (event) =>
     }
     else if (reader.hasAttribute("data-expanded"))
     {
-        setReaderExpanded(false);
-        expandButton.focus();
+        setReaderExpanded(false, true);
+        expandButton.focus({ preventScroll: true });
     }
 });
 
